@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>器灵·可观测宇宙最肥之鱼</title>
+    <link rel="icon" href="data:image/x-icon;base64,AAABAAEAAQEAAAEAIABGAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAABAAAAAQgGAAAAHxXEiQAAAA1JREFUeNpjZPjPUA8AA4YBgFo0fWsAAAAASUVORK5CYII=" type="image/x-icon">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background-color: #1e1e1e; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 250px; background-color: #252526; padding: 20px; border-right: 1px solid #333; display: flex; flex-direction: column; gap: 16px; }
+        .sidebar h2 { font-size: 18px; color: #60a5fa; margin: 0; }
+        .status { background-color: #3f3f46; padding: 10px; border-radius: 5px; color: #a3e635; font-size: 14px; text-align: center; }
+        .emotion-bars { margin-top: 8px; }
+        .emotion-bars .bar-row { margin: 8px 0; }
+        .emotion-bars .bar-label { font-size: 12px; color: #a1a1aa; display: flex; justify-content: space-between; }
+        .emotion-bars .bar-track { height: 6px; background: #3f3f46; border-radius: 3px; margin-top: 3px; overflow: hidden; }
+        .emotion-bars .bar-fill { height: 100%; background: #60a5fa; border-radius: 3px; transition: width 0.6s ease; }
+
+        .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        #home { text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .avatar-img { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 3px solid #3b82f6; box-shadow: 0 0 25px rgba(59,130,246,0.6); margin-bottom: 20px; background: white; }
+        .title { font-size: 36px; font-weight: bold; color: #60a5fa; text-shadow: 0 0 10px rgba(96,165,250,0.5); }
+        .subtitle { color: #f472b6; font-weight: bold; margin: 10px 0 30px; }
+        .btn { background-color: #3b82f6; color: white; border: none; padding: 12px 30px; font-size: 16px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .btn:hover { background-color: #2563eb; }
+        .btn:disabled { background-color: #52525b; cursor: not-allowed; }
+
+        #chat-area { display: none; width: 75%; height: 92vh; flex-direction: column; }
+        #chat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        #action-tag { color: #f472b6; font-size: 14px; font-weight: bold; }
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; border-radius: 12px; background: #252526; margin-bottom: 12px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+        #hidden-count { color: #71717a; font-size: 12px; cursor: pointer; text-align: center; margin-bottom: 8px; }
+        #hidden-count:hover { color: #a1a1aa; }
+
+        .message { padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; line-height: 1.6; font-size: 15px; word-wrap: break-word; animation: fadeIn 0.3s ease; }
+        .message.hidden { display: none; }
+        #chat-box.show-all .message.hidden { display: block; opacity: 0.45; }
+        .ai-msg { background-color: #3f3f46; max-width: 75%; border-left: 4px solid #60a5fa; }
+        .user-msg { background-color: #2563eb; max-width: 75%; margin-left: auto; border-right: 4px solid #93c5fd; }
+        .message.error { color: #ef4444; }
+
+        .input-row { display: flex; gap: 10px; }
+        input { flex: 1; padding: 14px 18px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: white; font-size: 16px; outline: none; }
+        input:focus { border-color: #60a5fa; box-shadow: 0 0 10px rgba(96,165,250,0.3); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🐳 记忆海</h2>
+        <div class="status" id="backend-status">🟢 待命中</div>
+        <div class="emotion-bars" id="emotion-bars"></div>
+        <div style="font-size: 12px; color: #71717a; line-height: 1.7;">
+            前台窗口：最新 {VISIBLE} 句<br>
+            后台缓存：20 句不丢<br>
+            压缩：20句 → 500字摘要<br>
+            过滤网：10000字 → 记忆树
+        </div>
+    </div>
+
+    <div class="main">
+        <div id="home">
+            <img src="data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" alt="器灵" class="avatar-img" id="home-avatar">
+            <div class="title">器灵 (Spirit)</div>
+            <div class="subtitle">( ˘ ³˘)♥ 哼！记忆海已就绪，本器灵超凶的！</div>
+            <button class="btn" onclick="startCultivation()">🐳 唤醒器灵</button>
+        </div>
+
+        <div id="chat-area">
+            <div id="chat-head">
+                <span id="action-tag">[发呆] · 平静</span>
+                <img id="mini-avatar" src="data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;">
+            </div>
+            <div id="hidden-count" onclick="toggleAll()"></div>
+            <div id="chat-box"></div>
+            <div class="input-row">
+                <input type="text" id="user-input" placeholder="输入你的回答（回车发送）..." onkeydown="onInputKey(event)">
+                <button class="btn" id="send-btn" onclick="sendAnswer()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/chat";
+        const VISIBLE_WINDOW = 2;   // 前台极简窗口：每次只显示最新 2 句（第三句出现，第一句隐藏）
+        const ACTION_EMOJI = {"皱眉":"😾","笑":"😊","发呆":"😶","冒烟":"💢","摇尾巴":"🐳","托腮":"🤔","叹气":"😮‍💨","竖大拇指":"👍","翻白眼":"🙄","捂脸":"🤦","得意":"😏"};
+
+        const chatBox = document.getElementById('chat-box');
+        const input = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        let busy = false;
+
+        // ===== 输入：中文输入法回车不误发 =====
+        function onInputKey(e) {
+            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+                e.preventDefault();
+                sendAnswer();
+            }
+        }
+
+        // ===== 极简滑动窗口：第三句出现，第一句隐藏 =====
+        function enforceVisibleWindow() {
+            const msgs = Array.from(chatBox.querySelectorAll('.message'));
+            let hidden = 0;
+            msgs.forEach((m, i) => {
+                if (i < msgs.length - VISIBLE_WINDOW) { m.classList.add('hidden'); hidden++; }
+                else m.classList.remove('hidden');
+            });
+            document.getElementById('hidden-count').textContent =
+                hidden ? `📦 已折叠 ${hidden} 句（点我展开）` : '';
+        }
+
+        function toggleAll() {
+            chatBox.classList.toggle('show-all');
+        }
+
+        function scrollBottom() { chatBox.scrollTop = chatBox.scrollHeight; }
+
+        function addMessage(text, className) {
+            const div = document.createElement('div');
+            div.className = `message ${className}`;
+            div.textContent = text;
+            chatBox.appendChild(div);
+            enforceVisibleWindow();
+            scrollBottom();
+            return div;
+        }
+
+        // ===== Live2D 预备：动作映射 =====
+        function applyAction(action, emotion) {
+            const tag = document.getElementById('action-tag');
+            const clean = String(action || '').replace('[动作:', '').replace(']', '').trim();
+            tag.textContent = `[${ACTION_EMOJI[clean] || '🐟'} ${clean}] · ${emotion || '平静'}`;
+
+            // Live2D 钩子：如果接了 SDK，直接切动作；否则尝试换静态图
+            if (window.live2d && window.live2d.setMotion) {
+                window.live2d.setMotion(clean);
+                return;
+            }
+            const avatar = document.getElementById('mini-avatar');
+            const img = new Image();
+            img.onload = () => { avatar.src = `/static/actions/${clean}.png`; };
+            img.src = `/static/actions/${clean}.png`;   // 没有对应图就保持原头像
+        }
+
+        // ===== 情绪状态条（轮询 /emotion） =====
+        const EMOTION_CN = {happy:"开心", sad:"难过", anxious:"焦虑", tired:"疲惫", excited:"兴奋"};
+        async function refreshEmotion() {
+            try {
+                const r = await fetch('/emotion');
+                const d = await r.json();
+                const box = document.getElementById('emotion-bars');
+                box.innerHTML = '';
+                for (const [k, v] of Object.entries(d.state)) {
+                    const row = document.createElement('div');
+                    row.className = 'bar-row';
+                    row.innerHTML = `<div class="bar-label"><span>${EMOTION_CN[k]||k}</span><span>${(v*100).toFixed(0)}%</span></div>
+                                     <div class="bar-track"><div class="bar-fill" style="width:${(v*100).toFixed(0)}%"></div></div>`;
+                    box.appendChild(row);
+                }
+            } catch (e) { /* 静默 */ }
+        }
+        setInterval(refreshEmotion, 6000);
+        refreshEmotion();
+
+        // ===== 唤醒 =====
+        async function startCultivation() {
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('chat-area').style.display = 'flex';
+            await sendToAI("你好，我已经准备好了，请开始向我提问吧。");
+        }
+
+        // ===== 发送 =====
+        async function sendAnswer() {
+            const text = input.value.trim();
+            if (!text || busy) return;
+            input.value = "";
+            addMessage(text, "user-msg");
+            await sendToAI(text);
+        }
+
+        // ===== 核心：流式接收 + [[META]] 解析 =====
+        async function sendToAI(message) {
+            busy = true;
+            input.disabled = true;
+            sendBtn.disabled = true;
+
+            const msgDiv = addMessage("器灵正在思考…", "ai-msg");
+            let firstText = true;
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+                let textBuf = "", metaBuf = "", gotMeta = false, metaJson = null;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    const piece = decoder.decode(value, { stream: true });
+
+                    if (!gotMeta) {
+                        textBuf += piece;
+                        const idx = textBuf.indexOf("[[META]]");
+                        if (idx !== -1) {
+                            const before = textBuf.slice(0, idx);
+                            if (firstText) { msgDiv.textContent = before; firstText = false; }
+                            else msgDiv.textContent += before;
+                            metaBuf = textBuf.slice(idx + 8);
+                            textBuf = "";
+                            gotMeta = true;
+                        } else {
+                            // 保留末尾 7 个字符，防止 [[META]] 被切在 chunk 边界
+                            const safeLen = Math.max(0, textBuf.length - 7);
+                            if (safeLen > 0) {
+                                const before = textBuf.slice(0, safeLen);
+                                if (firstText) { msgDiv.textContent = before; firstText = false; }
+                                else msgDiv.textContent += before;
+                                textBuf = textBuf.slice(safeLen);
+                            }
+                        }
+                    } else {
+                        metaBuf += piece;
+                    }
+                    scrollBottom();
+                }
+
+                // flush 收尾
+                if (textBuf) {
+                    if (firstText) { msgDiv.textContent = textBuf; firstText = false; }
+                    else msgDiv.textContent += textBuf;
+                }
+                if (metaBuf) {
+                    try { metaJson = JSON.parse(metaBuf.trim()); } catch (e) { console.warn("meta解析失败", metaBuf); }
+                }
+                if (metaJson) applyAction(metaJson.action, metaJson.emotion);
+                enforceVisibleWindow();
+            } catch (e) {
+                msgDiv.textContent = "器灵好像睡着了（" + e.message + "，请检查终端）";
+                msgDiv.classList.add("error");
+            } finally {
+                busy = false;
+                input.disabled = false;
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+    </script>
+</body>
+</html>

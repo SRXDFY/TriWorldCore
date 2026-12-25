@@ -1,0 +1,46 @@
+# ===== 密钥与本地配置 =====
+.env
+.env.*
+!.env.example
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ===== 三世界运行时数据（保留目录中的 *.py 代码） =====
+memory_world/*
+!memory_world/*.py
+physics_world/*
+!physics_world/*.py
+event_world/*
+!event_world/*.py
+
+# ===== 根目录运行时状态 / 日志 / 缓存 =====
+*.jsonl
+*.log
+*.tmp
+emotion_state.json
+clock.json
+triplet_cache/
+cloud_error.jsonl
+data/
+
+# ===== 迁移 / 重建备份与旧目录（含隐私数据） =====
+backup/
+记忆树/
+物理世界/
+事件世界/
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+desktop.ini
+Thumbs.db
+.DS_Store
